@@ -1,6 +1,6 @@
 # SpeedSkin
 
-SpeedSkin is a digital skills learning app for students. It combines typing lessons, beginner coding practice, keyboard shortcut training, classroom homework, teacher progress dashboards, and admin visibility in one polished Next.js product.
+SpeedSkin is a digital skills learning app for students. It combines typing lessons, beginner coding practice, keyboard shortcut training, classroom homework, teacher progress dashboards, and admin visibility in a Next.js application.
 
 The app supports three roles:
 
@@ -25,7 +25,7 @@ When Supabase is not configured, SpeedSkin runs in local demo mode so the full p
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Copy the environment template:
@@ -73,22 +73,6 @@ Do not commit `.env`, `.env.local`, OAuth client secrets, Supabase service-role 
 
 The migration includes profile roles, class joining, lesson progress, shortcut mastery tracking, assignment data, and RLS policies for students, teachers, admins, and unauthenticated users.
 
-## Google OAuth
-
-Google sign-in is managed through Supabase Auth.
-
-1. In Supabase, go to **Authentication > Providers > Google**.
-2. Enable Google and add the Google OAuth Client ID and Client Secret.
-3. In Google Cloud Console, add your app origins and redirect URLs.
-4. In Supabase Auth URL settings, add:
-
-```text
-http://localhost:3000/auth/callback
-https://your-production-domain.com/auth/callback
-```
-
-First-time Google users are sent to role onboarding. Returning users are routed to the dashboard for their saved role.
-
 ## Run Locally
 
 Start the dev server:
@@ -130,7 +114,7 @@ npm run curriculum:validate
 npm run curriculum:report
 ```
 
-The curriculum authoring workflow and Finn Build Sheet live in
+The authoring workflow and `Finn-Build-Sheet.md` checklist live in
 `docs/curriculum/`. Curriculum validation also runs automatically before a
 production build.
 
@@ -163,8 +147,7 @@ npm run start
 
 ## Deployment
 
-Vercel is the deployment target; Supabase is the backend
-(project `speedskin`, ref `xuuxwqrwvmaccxmjwwjk`).
+Vercel is the deployment target. Use a dedicated Supabase project for each environment. Keep preview builds isolated from production data.
 
 ### 1. Environment variables
 
@@ -173,7 +156,7 @@ Environment Variables** (Production + Preview). Both are public client keys.
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://xuuxwqrwvmaccxmjwwjk.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → `anon`/publishable key |
 
 After changing env vars in Vercel, **redeploy** (env changes don't apply to
@@ -181,7 +164,7 @@ existing builds).
 
 ### 2. Database
 
-The schema lives in `supabase/migrations/001…008`. Apply it with the Supabase
+The schema lives in `supabase/migrations/001…009`. Apply it with the Supabase
 CLI (`supabase db push`) or by pasting each file into the SQL editor in order.
 
 ### 3. Google OAuth setup
@@ -195,7 +178,7 @@ Two different callback URLs are involved — don't mix them up:
 3. **Authorized JavaScript origins**: `https://<your-domain>` and
    `http://localhost:3000`.
 4. **Authorized redirect URI** (this is Supabase's callback, not the app's):
-   `https://xuuxwqrwvmaccxmjwwjk.supabase.co/auth/v1/callback`
+   `https://<project-ref>.supabase.co/auth/v1/callback`
 5. Copy the **Client ID** and **Client Secret**.
 
 **Supabase dashboard**:
@@ -214,14 +197,10 @@ screen (not "Supabase is not configured") — that confirms env vars are live.
 
 ### 5. Pre-launch checklist (before real users)
 
-- **Remove the seed/demo accounts and data** (see `docs/DEMO.md`):
-  ```sql
-  delete from auth.users where email like '%@speedskin.dev';
-  -- cascades to profiles, memberships, assignments, and progress
-  ```
-- **Re-enable email confirmation**: Supabase → Authentication → Providers →
-  Email → turn on **Confirm email** (it may be off for demoing signups).
-- Rotate keys if `docs/DEMO.md` was shared.
+- Follow [demo cleanup](docs/DEMO.md) before inviting users.
+- Apply migration 009 before deploying the updated sign-in flow. Review all existing admins against a trusted list. The migration prevents new self-assignment but does not revoke existing roles.
+- In staging, confirm signup and onboarding only allow student and teacher accounts. Verify non-admin profile writes cannot set an admin role, and that existing authorized admins can still update their profiles.
+- Confirm email verification is enabled and review the OAuth allowlist.
 - Re-run `get_advisors` (security + performance) after any schema change.
 
 ### Verify before sharing
