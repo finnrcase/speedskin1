@@ -6,7 +6,6 @@ import {
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from "@/lib/supabase/config";
-import { DEMO_ROLE_COOKIE, isUserRole } from "@/lib/auth/demo-session";
 
 const PUBLIC_PATHS = ["/auth", "/onboarding"];
 
@@ -25,10 +24,6 @@ export async function proxy(request: NextRequest) {
     return sessionResponse;
   }
 
-  const demoRole = request.cookies.get(DEMO_ROLE_COOKIE)?.value;
-  if (isUserRole(demoRole)) {
-    return sessionResponse;
-  }
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {

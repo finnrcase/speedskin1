@@ -240,6 +240,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     const saved = readDemoProfile();
     if (saved) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -253,7 +254,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) {
       return;
     }
-    if (readDemoProfile()) return;
 
     let active = true;
 
@@ -264,14 +264,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (data.session) {
           await refreshProfile();
         } else {
-          const saved = readDemoProfile();
-          if (saved) {
-            setProfile(saved);
-            setStatus("authenticated");
-          } else {
-            setProfile(null);
-            setStatus("signed-out");
-          }
+          setProfile(null);
+          setStatus("signed-out");
         }
       },
     );
@@ -284,14 +278,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setAuthError(null);
         setAuthMessage(null);
         if (!nextSession) {
-          const saved = readDemoProfile();
-          if (saved) {
-            setProfile(saved);
-            setStatus("authenticated");
-          } else {
-            setProfile(null);
-            setStatus("signed-out");
-          }
+          setProfile(null);
+          setStatus("signed-out");
           return;
         }
         // Record the login timestamp (best-effort) once per sign-in.
@@ -401,6 +389,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signInAsDemo = useCallback((role: UserRole, fullName?: string) => {
+    if (isSupabaseConfigured) return;
     const nextProfile = demoProfile(role, fullName);
     if (!persistDemoProfile(nextProfile)) {
       setAuthError("Demo mode requires browser storage and cookies.");

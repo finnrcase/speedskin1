@@ -2,14 +2,23 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
-  const requestUrl = new URL(request.url);
-  const code = requestUrl.searchParams.get("code");
-  const next = requestUrl.searchParams.get("next") ?? "/";
+  const { origin, searchParams } = new URL(request.url);
+  const code = searchParams.get("code");
+  const failure = new URL("/auth?error=oauth", origin);
+  if (!code) return NextResponse.redirect(failure);
 
-  if (code) {
-    const supabase = await createClient();
-    await supabase?.auth.exchangeCodeForSession(code);
+  const supabase = await createClient();
+  if (!supabase) return NextResponse.redirect(failure);
+
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) return NextResponse.redirect(failure);
+
+  const next = searchParams.get("next");
+  const home = new URL("/", origin);
+  if (!next?.startsWith("/") || !URL.canParse(next, origin)) {
+    return NextResponse.redirect(home);
   }
 
-  return NextResponse.redirect(new URL(next, request.url));
+  const destination = new URL(next, origin);
+  return NextResponse.redirect(destination.origin === origin ? destination : home);
 }

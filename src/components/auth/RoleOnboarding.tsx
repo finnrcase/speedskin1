@@ -18,11 +18,6 @@ const roles: { role: UserRole; title: string; copy: string }[] = [
     title: "Teacher",
     copy: "I teach a class.",
   },
-  {
-    role: "admin",
-    title: "Admin",
-    copy: "I manage SpeedSkin.",
-  },
 ];
 
 export function RoleOnboarding() {
