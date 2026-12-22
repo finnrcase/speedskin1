@@ -32,6 +32,7 @@ function inputClass() {
 
 export function AuthLanding() {
   const {
+    supabase,
     authError,
     authMessage,
     signInWithEmail,
@@ -47,10 +48,33 @@ export function AuthLanding() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [notice, setNotice] = useState("");
+  const [callbackFailed] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("error") === "oauth",
+  );
+
+  async function requestReset() {
+    if (!supabase || busy) return;
+    if (!email.trim()) return setNotice("Enter your email address first.");
+    setBusy(true);
+    const failure = "Could not send a reset link. Check your email address and try again later.";
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + "/auth/callback?next=/auth/reset",
+      });
+      setNotice(error ? failure : "If the account exists, open the emailed link in this browser.");
+    } catch {
+      setNotice(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const unconfigured = status === "unconfigured";
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    setNotice("");
     if (unconfigured) return;
     setBusy(true);
     try {
@@ -256,7 +280,17 @@ export function AuthLanding() {
               />
             </label>
 
-            {authError && (
+            {mode === "login" && !unconfigured && (
+              <button type="button" disabled={busy} onClick={requestReset}
+                className="min-h-11 text-sm font-bold text-brand">
+                Forgot password?
+              </button>
+            )}
+            {notice && <p role="status">{notice}</p>}
+            {callbackFailed && !notice && !authError && (
+              <p role="alert">The sign-in link failed or expired. Please try again.</p>
+            )}
+            {!notice && authError && (
               <p className="rounded-button bg-danger-light px-3 py-2 text-sm font-semibold text-danger">
                 {authError}
               </p>

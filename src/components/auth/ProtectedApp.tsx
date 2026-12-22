@@ -52,6 +52,7 @@ export function ProtectedApp({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    if (pathname === "/auth/reset") return;
     if (status !== "authenticated" || !profile?.role) return;
     if (isAuthenticationPath(pathname)) {
       const destination = homeForRole(profile.role);
@@ -69,7 +70,7 @@ export function ProtectedApp({ children }: { children: React.ReactNode }) {
     return undefined;
   }, [pathname, profile?.role, router, status]);
 
-  if (pathname.startsWith("/auth/callback")) {
+  if (pathname === "/auth/reset" || pathname.startsWith("/auth/callback")) {
     return children;
   }
 

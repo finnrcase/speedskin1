@@ -61,3 +61,6 @@ next-env.d.ts
 
 # Playwright visual QA artifacts
 /screenshots/
+
+# Local assistant permissions
+.claude/settings.json

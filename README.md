@@ -1,5 +1,7 @@
 # SpeedSkin
 
+Start with the [developer handoff](docs/HANDOFF.md) for architecture, release checks and ownership transfer.
+
 SpeedSkin is a digital skills learning app for students. It combines typing lessons, beginner coding practice, keyboard shortcut training, classroom homework, teacher progress dashboards, and admin visibility in a Next.js application.
 
 The app supports three roles:
@@ -164,8 +166,8 @@ existing builds).
 
 ### 2. Database
 
-The schema lives in `supabase/migrations/001…009`. Apply it with the Supabase
-CLI (`supabase db push`) or by pasting each file into the SQL editor in order.
+The schema lives in `supabase/migrations/001…010`. Apply it with the Supabase
+CLI on a new project or run the files in order in the SQL editor. For existing projects reconcile migration history first.
 
 ### 3. Google OAuth setup
 
@@ -187,7 +189,7 @@ Two different callback URLs are involved — don't mix them up:
    - **Site URL**: `https://<your-domain>`
    - **Redirect URLs** (allow list, this is the *app's* callback):
      `https://<your-domain>/auth/callback` and
-     `http://localhost:3000/auth/callback`
+     `http://localhost:3000/auth/callback`. For password resets, also allow `/auth/callback?next=/auth/reset` on each origin.
 
 ### 4. Vercel
 

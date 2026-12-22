@@ -1,7 +1,7 @@
 # SpeedSkin Typing Academy — Design Spec
 
 Date: 2026-06-15
-Status: Approved (STEP 1)
+Historical design only. See docs/HANDOFF.md for current behavior.
 
 ## Summary
 
